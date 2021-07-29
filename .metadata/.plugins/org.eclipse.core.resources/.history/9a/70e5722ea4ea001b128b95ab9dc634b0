@@ -1,0 +1,44 @@
+/**
+ * 
+ */
+package spellchecker;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.*;
+
+/**
+ * @author Kingsley Solomon
+ *
+ */
+public class SpellChecker {
+	
+	static HashSet<String> wordList = new HashSet();
+
+	/**
+	 * @param args
+	 */
+	public static void main(String[] args) {
+		saveWordList();
+	    Iterator<String> i = wordList.iterator();
+	    while (i.hasNext()) {
+	      System.out.println(i.next());
+	    }
+	}
+	
+	static void saveWordList() {
+		File f = new File("words.txt");
+	    Scanner filein = new Scanner(f);
+	    try {
+	      System.out.println(f.getCanonicalPath());
+	  } catch (IOException e) {
+	      e.printStackTrace();
+	  }
+	     while (filein.hasNext()) {
+	       String tk = filein.next();
+	       if (!wordList.contains(tk))
+	         wordList.add(tk);
+	     }
+	  }
+
+}

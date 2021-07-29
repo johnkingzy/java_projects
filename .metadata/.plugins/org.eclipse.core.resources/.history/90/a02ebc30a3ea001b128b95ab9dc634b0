@@ -1,0 +1,20 @@
+/**
+ * 
+ */
+package spellchecker;
+
+/**
+ * @author andeladeveloper
+ *
+ */
+public class SpellChecker {
+
+	/**
+	 * @param args
+	 */
+	public static void main(String[] args) {
+		// TODO Auto-generated method stub
+
+	}
+
+}

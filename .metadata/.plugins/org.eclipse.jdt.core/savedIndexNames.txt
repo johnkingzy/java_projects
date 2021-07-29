@@ -1,0 +1,4 @@
+INDEX VERSION 1.131+/Users/andeladeveloper/Documents/java projects/.metadata/.plugins/org.eclipse.jdt.core
+3844342548.index
+4176085353.index
+408571335.index

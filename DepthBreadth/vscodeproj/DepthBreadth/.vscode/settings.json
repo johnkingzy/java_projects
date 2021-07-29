@@ -1,0 +1,13 @@
+{
+  "java.project.referencedLibraries": [
+    "lib/**/*.jar",
+    "/Users/andeladeveloper/Documents/To be deleted later/javafx-sdk-11.0.2/lib/javafx.base.jar",
+    "/Users/andeladeveloper/Documents/To be deleted later/javafx-sdk-11.0.2/lib/javafx.controls.jar",
+    "/Users/andeladeveloper/Documents/To be deleted later/javafx-sdk-11.0.2/lib/javafx.swing.jar",
+    "/Users/andeladeveloper/Documents/To be deleted later/javafx-sdk-11.0.2/lib/javafx.web.jar",
+    "/Users/andeladeveloper/Documents/To be deleted later/javafx-sdk-11.0.2/lib/javafx-swt.jar",
+    "/Users/andeladeveloper/Documents/To be deleted later/javafx-sdk-11.0.2/lib/javafx.fxml.jar",
+    "/Users/andeladeveloper/Documents/To be deleted later/javafx-sdk-11.0.2/lib/javafx.graphics.jar",
+    "/Users/andeladeveloper/Documents/To be deleted later/javafx-sdk-11.0.2/lib/javafx.media.jar"
+  ]
+}
