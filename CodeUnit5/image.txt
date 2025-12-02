@@ -1,0 +1,33 @@
+java.awt.Color[r=192,g=192,b=192]
+Hello World!
+0
+0
+0
+Hello World!
+0
+0
+0
+Hello World!
+0
+0
+0
+Hello World!
+0
+0
+0
+Hello World!
+0
+0
+0
+Hello World!
+0
+0
+0
+Hello World!
+0
+0
+0
+Hello World!
+0
+0
+0

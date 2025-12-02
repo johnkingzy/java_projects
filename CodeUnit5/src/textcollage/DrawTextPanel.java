@@ -1,6 +1,5 @@
 package textcollage;
 
-
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -14,7 +13,14 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.FileWriter;
+import java.io.PrintWriter;
+import java.io.FileNotFoundException;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Arrays;
+import java.util.Scanner;
+
 import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.JColorChooser;
@@ -28,77 +34,75 @@ import javax.swing.JTextField;
 import javax.swing.KeyStroke;
 
 /**
- * A panel that contains a large drawing area where strings
- * can be drawn.  The strings are represented by objects of
- * type DrawTextItem.  An input box under the panel allows
- * the user to specify what string will be drawn when the
- * user clicks on the drawing area.
+ * A panel that contains a large drawing area where strings can be drawn. The
+ * strings are represented by objects of type DrawTextItem. An input box under
+ * the panel allows the user to specify what string will be drawn when the user
+ * clicks on the drawing area.
  */
-public class DrawTextPanel extends JPanel  {
+public class DrawTextPanel extends JPanel {
 
 	// As it now stands, this class can only show one string at at
-	// a time!  The data for that string is in the DrawTextItem object
-	// named theString.  (If it's null, nothing is shown.  This
+	// a time! The data for that string is in the DrawTextItem object
+	// named theString. (If it's null, nothing is shown. This
 	// variable should be replaced by a variable of type
 	// ArrayList<DrawStringItem> that can store multiple items.
 
-	private DrawTextItem theString;  // change to an ArrayList<DrawTextItem> !
+	private ArrayList<DrawTextItem> theString = new ArrayList<DrawTextItem>(); // change to an ArrayList<DrawTextItem> !
 
+	private Color currentTextColor = Color.BLACK; // Color applied to new strings.
 
-	private Color currentTextColor = Color.BLACK;  // Color applied to new strings.
-
-	private Canvas canvas;  // the drawing area.
-	private JTextField input;  // where the user inputs the string that will be added to the canvas
-	private SimpleFileChooser fileChooser;  // for letting the user select files
+	private Canvas canvas; // the drawing area.
+	private JTextField input; // where the user inputs the string that will be added to the canvas
+	private SimpleFileChooser fileChooser; // for letting the user select files
 	private JMenuBar menuBar; // a menu bar with command that affect this panel
 	private MenuHandler menuHandler; // a listener that responds whenever the user selects a menu command
-	private JMenuItem undoMenuItem;  // the "Remove Item" command from the edit menu
-
+	private JMenuItem undoMenuItem; // the "Remove Item" command from the edit menu
 
 	/**
-	 * An object of type Canvas is used for the drawing area.
-	 * The canvas simply displays all the DrawTextItems that
-	 * are stored in the ArrayList, strings.
+	 * An object of type Canvas is used for the drawing area. The canvas simply
+	 * displays all the DrawTextItems that are stored in the ArrayList, strings.
 	 */
 	private class Canvas extends JPanel {
 		Canvas() {
-			setPreferredSize( new Dimension(800,600) );
+			setPreferredSize(new Dimension(800, 600));
 			setBackground(Color.LIGHT_GRAY);
-			setFont( new Font( "Serif", Font.BOLD, 24 ));
+			setFont(new Font("Serif", Font.BOLD, 24));
 		}
+
 		protected void paintComponent(Graphics g) {
 			super.paintComponent(g);
-			((Graphics2D)g).setRenderingHint(RenderingHints.KEY_ANTIALIASING,
-					RenderingHints.VALUE_ANTIALIAS_ON);
-			if (theString != null)
-				theString.draw(g);
+			((Graphics2D) g).setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+			if (!theString.isEmpty()) {
+				for (int idx = 0; idx < theString.size(); idx++) {
+					theString.get(idx).draw(g);
+				}
+			}
 		}
 	}
 
 	/**
-	 * An object of type MenuHandler is registered as the ActionListener
-	 * for all the commands in the menu bar.  The MenuHandler object
-	 * simply calls doMenuCommand() when the user selects a command
-	 * from the menu.
+	 * An object of type MenuHandler is registered as the ActionListener for all the
+	 * commands in the menu bar. The MenuHandler object simply calls doMenuCommand()
+	 * when the user selects a command from the menu.
 	 */
 	private class MenuHandler implements ActionListener {
 		public void actionPerformed(ActionEvent evt) {
-			doMenuCommand( evt.getActionCommand());
+			doMenuCommand(evt.getActionCommand());
 		}
 	}
 
 	/**
-	 * Creates a DrawTextPanel.  The panel has a large drawing area and
-	 * a text input box where the user can specify a string.  When the
-	 * user clicks the drawing area, the string is added to the drawing
-	 * area at the point where the user clicked.
+	 * Creates a DrawTextPanel. The panel has a large drawing area and a text input
+	 * box where the user can specify a string. When the user clicks the drawing
+	 * area, the string is added to the drawing area at the point where the user
+	 * clicked.
 	 */
 	public DrawTextPanel() {
 		fileChooser = new SimpleFileChooser();
 		undoMenuItem = new JMenuItem("Remove Item");
 		undoMenuItem.setEnabled(false);
 		menuHandler = new MenuHandler();
-		setLayout(new BorderLayout(3,3));
+		setLayout(new BorderLayout(3, 3));
 		setBackground(Color.BLACK);
 		setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
 		canvas = new Canvas();
@@ -108,45 +112,50 @@ public class DrawTextPanel extends JPanel  {
 		input = new JTextField("Hello World!", 40);
 		bottom.add(input);
 		add(bottom, BorderLayout.SOUTH);
-		canvas.addMouseListener( new MouseAdapter() {
+		canvas.addMouseListener(new MouseAdapter() {
 			public void mousePressed(MouseEvent e) {
-				doMousePress( e );
+				doMousePress(e);
 			}
-		} );
+		});
 	}
 
 	/**
-	 * This method is called when the user clicks the drawing area.
-	 * A new string is added to the drawing area.  The center of
-	 * the string is at the point where the user clicked.
+	 * This method is called when the user clicks the drawing area. A new string is
+	 * added to the drawing area. The center of the string is at the point where the
+	 * user clicked.
+	 *
 	 * @param e the mouse event that was generated when the user clicked
 	 */
-	public void doMousePress( MouseEvent e ) {
+	public void doMousePress(MouseEvent e) {
 		String text = input.getText().trim();
 		if (text.length() == 0) {
 			input.setText("Hello World!");
 			text = "Hello World!";
 		}
-		DrawTextItem s = new DrawTextItem( text, e.getX(), e.getY() );
-		s.setTextColor(currentTextColor);  // Default is null, meaning default color of the canvas (black).
+		DrawTextItem s = new DrawTextItem(text, e.getX(), e.getY());
+		s.setTextColor(currentTextColor); // Default is null, meaning default color of the canvas (black).
 
-//   SOME OTHER OPTIONS THAT CAN BE APPLIED TO TEXT ITEMS:
-//		s.setFont( new Font( "Serif", Font.ITALIC + Font.BOLD, 12 ));  // Default is null, meaning font of canvas.
-//		s.setMagnification(3);  // Default is 1, meaning no magnification.
-//		s.setBorder(true);  // Default is false, meaning don't draw a border.
-//		s.setRotationAngle(25);  // Default is 0, meaning no rotation.
-//		s.setTextTransparency(0.3); // Default is 0, meaning text is not at all transparent.
-//		s.setBackground(Color.BLUE);  // Default is null, meaning don't draw a background area.
-//		s.setBackgroundTransparency(0.7);  // Default is 0, meaning background is not transparent.
+		// SOME OTHER OPTIONS THAT CAN BE APPLIED TO TEXT ITEMS:
+		// s.setFont(new Font("Serif", Font.ITALIC + Font.BOLD, 22)); // Default is
+		// null, meaning font of canvas.
+		// s.setMagnification(3); // Default is 1, meaning no magnification.
+		s.setBorder(true); // Default is false, meaning don't draw a border.
+		s.setRotationAngle(25); // Default is 0, meaning no rotation.
+		// s.setTextTransparency(0.3); // Default is 0, meaning text is not at all
+		// transparent.
+		// s.setBackground(Color.BLUE); // Default is null, meaning don't draw a
+		// background area.
+		// s.setBackgroundTransparency(0.7); // Default is 0, meaning background is not
+		// transparent.
 
-		theString = s;  // Set this string as the ONLY string to be drawn on the canvas!
+		theString.add(s);
 		undoMenuItem.setEnabled(true);
 		canvas.repaint();
 	}
 
 	/**
-	 * Returns a menu bar containing commands that affect this panel.  The menu
-	 * bar is meant to appear in the same window that contains this panel.
+	 * Returns a menu bar containing commands that affect this panel. The menu bar
+	 * is meant to appear in the same window that contains this panel.
 	 */
 	public JMenuBar getMenuBar() {
 		if (menuBar == null) {
@@ -154,9 +163,9 @@ public class DrawTextPanel extends JPanel  {
 
 			String commandKey; // for making keyboard accelerators for menu commands
 			if (System.getProperty("mrj.version") == null)
-				commandKey = "control ";  // command key for non-Mac OS
+				commandKey = "control "; // command key for non-Mac OS
 			else
-				commandKey = "meta ";  // command key for Mac OS
+				commandKey = "meta "; // command key for Mac OS
 
 			JMenu fileMenu = new JMenu("File");
 			menuBar.add(fileMenu);
@@ -199,39 +208,137 @@ public class DrawTextPanel extends JPanel  {
 
 	/**
 	 * Carry out one of the commands from the menu bar.
+	 *
 	 * @param command the text of the menu command.
 	 */
 	private void doMenuCommand(String command) {
 		if (command.equals("Save...")) { // save all the string info to a file
-			JOptionPane.showMessageDialog(this, "Sorry, the Save command is not implemented.");
-		}
-		else if (command.equals("Open...")) { // read a previously saved file, and reconstruct the list of strings
-			JOptionPane.showMessageDialog(this, "Sorry, the Open command is not implemented.");
+			// JOptionPane.showMessageDialog(this, "Sorry, the Save command is not
+			// implemented.");
+			File textFile = fileChooser.getOutputFile(this, "Select Text File Name", "textfile.txt");
+			if (textFile == null)
+				return;
+
+			PrintWriter result;
+
+			try {
+				result = new PrintWriter(textFile);
+			} catch (FileNotFoundException e) {
+				JOptionPane.showMessageDialog(this, "Can't open file image.txt!");
+				return; // End the program.
+			}
+
+			// write the background colour to the file
+			result.println(canvas.getBackground().getRed());
+			result.println(canvas.getBackground().getGreen());
+			result.println(canvas.getBackground().getBlue());
+
+			// On the first line, save the the array list as string
+			for (int idx = 0; idx < theString.size(); idx++) {
+				// write text
+				result.println(theString.get(idx).getString());
+
+				// write position properties
+				result.println(
+						theString.get(idx).getX() + "," + theString.get(idx).getY() + "," + theString.get(idx).getRotationAngle());
+
+				// write text properties
+				result.println(theString.get(idx).getTextColor().getRed() + "," + theString.get(idx).getTextColor().getGreen()
+						+ "," + theString.get(idx).getTextColor().getBlue() + ","
+						+ theString.get(idx).getBorder());
+			}
+
+			result.close();
+
+		} else if (command.equals("Open...")) { // read a previously saved file, and reconstruct the list of strings
+			// JOptionPane.showMessageDialog(this, "Sorry, the Open command is not
+			// implemented.");
+			File textFile = fileChooser.getInputFile(this, "Select Text");
+			if (textFile == null)
+				return;
+
+			try (Scanner data = new Scanner(textFile)) {
+				int lineCount = 0;
+				int drawItemCount = 0;
+				DrawTextItem s = null;
+				ArrayList colorList = new ArrayList<Integer>();
+
+				while (data.hasNextLine()) { // Read until end-of-file.
+					String eachLine = data.nextLine();
+					if (lineCount < 3) {
+						colorList.add(Integer.parseInt(eachLine));
+						if (lineCount == 2) {
+							int redColor = Integer.parseInt(colorList.get(0).toString());
+							int greenColor = Integer.parseInt(colorList.get(1).toString());
+							int blueColor = Integer.parseInt(colorList.get(2).toString());
+							Color canvasBgColour = new Color(redColor, greenColor, blueColor);
+							canvas.setBackground(canvasBgColour);
+						}
+					} else {
+						int tempCount = drawItemCount;
+						drawItemCount++;
+						if (tempCount == 0) {
+							// grab the text content
+							s = new DrawTextItem(eachLine);
+						}
+						if (tempCount == 1) {
+							// grab the positions
+							List<String> textPositionProps = new ArrayList<String>();
+							textPositionProps = Arrays.asList(eachLine.split(","));
+							int xPosition = Integer.parseInt(textPositionProps.get(0).toString());
+							int yPosition = Integer.parseInt(textPositionProps.get(1).toString());
+							double rotationAngle = Double.parseDouble(textPositionProps.get(2).toString());
+							s.setX(xPosition);
+							s.setY(yPosition);
+							s.setRotationAngle(rotationAngle);
+						}
+						if ((tempCount + 1) % 3 == 0) {
+							// grab the text color
+							List<String> textStyleProps = new ArrayList<String>();
+							textStyleProps = Arrays.asList(eachLine.split(","));
+							int redColor = Integer.parseInt(textStyleProps.get(0).toString());
+							int greenColor = Integer.parseInt(textStyleProps.get(1).toString());
+							int blueColor = Integer.parseInt(textStyleProps.get(2).toString());
+							boolean border = Boolean.parseBoolean(textStyleProps.get(3));
+							Color currentTextColor = new Color(redColor, greenColor, blueColor);
+							s.setTextColor(currentTextColor); // Default is null, meaning default color of the canvas (black).
+							s.setBorder(border);
+							// reset
+							drawItemCount = 0;
+							theString.add(s);
+							s = null;
+						}
+					}
+					lineCount++;
+				}
+
+				data.close();
+			} catch (FileNotFoundException e) {
+				JOptionPane.showMessageDialog(this, "File not found!");
+				return; // End the program.
+			}
 			canvas.repaint(); // (you'll need this to make the new list of strings take effect)
-		}
-		else if (command.equals("Clear")) {  // remove all strings
-			theString = null;   // Remove the ONLY string from the canvas.
+		} else if (command.equals("Clear"))
+
+		{ // remove all strings
+			theString = new ArrayList<DrawTextItem>(); // Remove the ONLY string from the canvas.
 			undoMenuItem.setEnabled(false);
 			canvas.repaint();
-		}
-		else if (command.equals("Remove Item")) { // remove the most recently added string
-			theString = null;   // Remove the ONLY string from the canvas.
+		} else if (command.equals("Remove Item")) { // remove the most recently added string
+			theString.remove(theString.size() - 1); // Remove the ONLY string from the canvas.
 			undoMenuItem.setEnabled(false);
 			canvas.repaint();
-		}
-		else if (command.equals("Set Text Color...")) {
+		} else if (command.equals("Set Text Color...")) {
 			Color c = JColorChooser.showDialog(this, "Select Text Color", currentTextColor);
 			if (c != null)
 				currentTextColor = c;
-		}
-		else if (command.equals("Set Background Color...")) {
+		} else if (command.equals("Set Background Color...")) {
 			Color c = JColorChooser.showDialog(this, "Select Background Color", canvas.getBackground());
 			if (c != null) {
 				canvas.setBackground(c);
 				canvas.repaint();
 			}
-		}
-		else if (command.equals("Save Image...")) {  // save a PNG image of the drawing area
+		} else if (command.equals("Save Image...")) { // save a PNG image of the drawing area
 			File imageFile = fileChooser.getOutputFile(this, "Select Image File Name", "textimage.png");
 			if (imageFile == null)
 				return;
@@ -240,21 +347,17 @@ public class DrawTextPanel extends JPanel  {
 				// draw the same data to the BufferedImage as is shown in the panel.
 				// A BufferedImage is an image that is stored in memory, not on the screen.
 				// There is a convenient method for writing a BufferedImage to a file.
-				BufferedImage image = new BufferedImage(canvas.getWidth(),canvas.getHeight(),
-						BufferedImage.TYPE_INT_RGB);
+				BufferedImage image = new BufferedImage(canvas.getWidth(), canvas.getHeight(), BufferedImage.TYPE_INT_RGB);
 				Graphics g = image.getGraphics();
 				g.setFont(canvas.getFont());
-				canvas.paintComponent(g);  // draws the canvas onto the BufferedImage, not the screen!
+				canvas.paintComponent(g); // draws the canvas onto the BufferedImage, not the screen!
 				boolean ok = ImageIO.write(image, "PNG", imageFile); // write to the file
 				if (ok == false)
 					throw new Exception("PNG format not supported (this shouldn't happen!).");
-			}
-			catch (Exception e) {
-				JOptionPane.showMessageDialog(this,
-						"Sorry, an error occurred while trying to save the image:\n" + e);
+			} catch (Exception e) {
+				JOptionPane.showMessageDialog(this, "Sorry, an error occurred while trying to save the image:\n" + e);
 			}
 		}
 	}
-
 
 }
